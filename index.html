@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointment End Time Calculator</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="Calculate appointment end times by entering start time and duration">
+    <meta name="theme-color" content="#a78bfa">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="End Time Calc">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="./manifest.json">
+    
+    <!-- Favicon and Apple Touch Icons -->
+    <link rel="icon" type="image/svg+xml" href="./endtime.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="./endtime.svg">
+    <link rel="icon" type="image/png" sizes="16x16" href="./endtime.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="./endtime.svg">
+    <link rel="apple-touch-icon" sizes="152x152" href="./endtime.svg">
+    <link rel="apple-touch-icon" sizes="144x144" href="./endtime.svg">
+    <link rel="apple-touch-icon" sizes="120x120" href="./endtime.svg">
+    
+    <!-- Microsoft Tiles -->
+    <meta name="msapplication-TileColor" content="#0d1117">
+    <meta name="msapplication-TileImage" content="./endtime.svg">
+    <meta name="msapplication-config" content="./browserconfig.xml">
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* --- Theme from ECVC Age Category Calculator --- */
+        :root {
+            /* Vibrant Palette */
+            --bg: #0d1117;
+            --bg2: #161b22;
+            --panel: #1c2128;
+            --panel-2: #22272e;
+            --ink: #2c323a;
+            --text: #e6edf3;
+            --muted: #909dab;
+            --muted-2: #6e7681;
+            --accent: #a78bfa;      /* Lavender */
+            --accent-2: #2dd4bf;    /* Teal */
+            --border: #30363d;
+            --danger: #f87171;
+
+            /* Shadows */
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.15), 0 4px 6px -2px rgba(0, 0, 0, 0.1);
+
+            /* Layout */
+            --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+            --r1:8px; --r2:12px; --r3:16px; --r4:20px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            color: var(--text);
+            font: 16px/1.55 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+            background:
+              radial-gradient(ellipse at 20% 80%, color-mix(in srgb, var(--accent) 12%, transparent) 0%, transparent 50%),
+              radial-gradient(ellipse at 80% 20%, color-mix(in srgb, var(--accent-2) 10%, transparent) 0%, transparent 50%),
+              linear-gradient(135deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 95%, var(--panel)) 100%);
+            background-attachment: fixed;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--s5);
+        }
+
+        /* --- Main Calculator Container --- */
+        .card {
+            width: 100%;
+            max-width: 480px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--r4);
+            padding: var(--s6);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        /* --- Header Styling with Icon --- */
+        .header {
+            margin-bottom: var(--s6);
+        }
+        
+        .brand {
+            display: flex;
+            align-items: stretch;
+            gap: var(--s4);
+        }
+
+        .logo {
+            flex-shrink: 0;
+            height: 100%;
+            width: auto;
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            object-fit: cover;
+            background-color: var(--panel-2);
+            padding: var(--s2);
+            align-self: stretch;
+            max-width: 64px;
+        }
+
+        .titles h1 {
+            margin: 0;
+            font-size: clamp(24px, 3.4vw, 32px);
+            letter-spacing: .2px;
+            font-weight: 800;
+        }
+
+        .titles p {
+            margin: var(--s1) 0 0 0;
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        /* --- Input Fields and Labels --- */
+        .fields {
+            display: grid;
+            gap: var(--s5);
+        }
+        
+        .pair {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 12px;
+            color: var(--muted);
+            letter-spacing: .02em;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        input[type="time"],
+        input[type="number"] {
+            width: 100%;
+            height: 52px;
+            background: var(--ink);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: var(--r2);
+            padding: 0 var(--s4);
+            font-size: 16px;
+            outline: none;
+            transition: border-color .15s ease, box-shadow .15s ease, transform .08s ease;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, .1);
+        }
+        
+        input[type="time"]::-webkit-calendar-picker-indicator {
+            filter: invert(1); /* Makes the time picker icon visible on dark backgrounds */
+        }
+
+        input[type="time"]:focus,
+        input[type="number"]:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+        }
+
+        /* --- Button Styling --- */
+        .btn {
+            width: 100%;
+            height: 52px;
+            padding: 0 var(--s6);
+            border: 0;
+            border-radius: var(--r2);
+            cursor: pointer;
+            font-weight: 800;
+            font-size: 16px;
+            transition: transform .15s ease, filter .2s ease, box-shadow .2s ease, background-color .2s ease;
+            letter-spacing: .2px;
+            margin-top: var(--s6);
+        }
+
+        .btn.primary {
+            color: #110c1f;
+            background-color: var(--accent);
+            box-shadow: 0 4px 14px 0 color-mix(in srgb, var(--accent) 35%, transparent);
+        }
+
+        .btn.primary:hover {
+            filter: brightness(1.1);
+            box-shadow: 0 6px 20px 0 color-mix(in srgb, var(--accent) 40%, transparent);
+        }
+        
+        .btn.primary:active {
+            transform: translateY(1px);
+        }
+
+        /* --- Result Display --- */
+        #result-area {
+            margin-top: var(--s6);
+            padding: var(--s5);
+            background: var(--panel-2);
+            border: 1px solid var(--border);
+            border-radius: var(--r3);
+            text-align: center;
+            display: none; /* Initially hidden */
+        }
+        
+        #result-area .muted {
+            color: var(--muted);
+            font-weight: 700;
+        }
+        
+        #endTime {
+            font-size: clamp(28px, 4vw, 42px);
+            font-weight: 900;
+            letter-spacing: .2px;
+            color: var(--accent-2); /* Using teal for the result */
+            margin-top: var(--s2);
+        }
+
+        /* --- Custom Message Box for Errors --- */
+        .message-box {
+            display: none; /* Hidden by default */
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .message-box-content {
+            background-color: var(--panel);
+            margin: auto;
+            padding: var(--s5);
+            border: 1px solid var(--border);
+            width: 90%;
+            max-width: 400px;
+            border-radius: var(--r3);
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+        }
+        
+        .message-box-content h3 {
+            margin-top: 0;
+            color: var(--accent-alert);
+        }
+        
+        .message-box-content .btn {
+            margin-top: var(--s5);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Main Calculator Container -->
+    <main class="card">
+        <header class="header">
+            <div class="brand">
+                <img src="endtime.svg" alt="End Time Icon" class="logo">
+                <div class="titles">
+                    <h1>Appointment End Time Calculator</h1>
+                    <p>Enter a start time and duration to find the end time.</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Input Form -->
+        <div class="fields">
+            <!-- Start Time Input -->
+            <div class="pair">
+                <label for="startTime">Start Time</label>
+                <input type="time" id="startTime" required>
+            </div>
+
+            <!-- Duration Input -->
+            <div class="pair">
+                <label for="duration">Duration (in minutes)</label>
+                <input type="number" id="duration" min="1" placeholder="e.g., 45" required>
+            </div>
+        </div>
+
+        <!-- Calculate Button -->
+        <button id="calculateBtn" class="btn primary">Calculate End Time</button>
+
+        <!-- Result Display Area -->
+        <div id="result-area" aria-live="polite">
+            <div class="muted">Calculated End Time</div>
+            <div id="endTime"></div>
+        </div>
+        
+    </main>
+    
+    <!-- Custom Message Box for Errors -->
+    <div id="messageBox" class="message-box">
+        <div class="message-box-content">
+            <h3 id="messageTitle"></h3>
+            <p id="messageText" class="muted"></p>
+            <button id="closeMessageBtn" class="btn primary">OK</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Get references to all the necessary HTML elements
+            const startTimeInput = document.getElementById('startTime');
+            const durationInput = document.getElementById('duration');
+            const calculateBtn = document.getElementById('calculateBtn');
+            const resultArea = document.getElementById('result-area');
+            const endTimeDiv = document.getElementById('endTime');
+            
+            // Message box elements
+            const messageBox = document.getElementById('messageBox');
+            const messageTitle = document.getElementById('messageTitle');
+            const messageText = document.getElementById('messageText');
+            const closeMessageBtn = document.getElementById('closeMessageBtn');
+
+            // --- Function to show a custom message ---
+            function showMessage(title, text) {
+                messageTitle.textContent = title;
+                messageText.textContent = text;
+                messageBox.style.display = 'flex';
+            }
+
+            // --- Event listener to close the message box ---
+            closeMessageBtn.addEventListener('click', () => {
+                messageBox.style.display = 'none';
+            });
+
+            // --- Main calculation logic ---
+            calculateBtn.addEventListener('click', () => {
+                const startTimeValue = startTimeInput.value;
+                const durationMinutes = parseInt(durationInput.value, 10);
+
+                // --- Input Validation ---
+                if (!startTimeValue) {
+                    showMessage('Missing Information', 'Please select a start time for the appointment.');
+                    return;
+                }
+                if (isNaN(durationMinutes) || durationMinutes <= 0) {
+                    showMessage('Invalid Duration', 'Please enter a valid, positive number for the duration in minutes.');
+                    return;
+                }
+
+                // --- Calculation ---
+                const [startHours, startMinutes] = startTimeValue.split(':').map(Number);
+                const appointmentDate = new Date();
+                appointmentDate.setHours(startHours, startMinutes, 0, 0);
+                const endTime = new Date(appointmentDate.getTime() + durationMinutes * 60000);
+
+                // --- Format the Output Time ---
+                const endHours = endTime.getHours();
+                const endMinutes = endTime.getMinutes();
+                const formattedHours = String(endHours).padStart(2, '0');
+                const formattedMinutes = String(endMinutes).padStart(2, '0');
+                const finalTime = `${formattedHours}:${formattedMinutes}`;
+
+                // --- Display the Result ---
+                endTimeDiv.textContent = finalTime;
+                resultArea.style.display = 'block';
+            });
+        });
+
+        // Register Service Worker for PWA functionality
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then((registration) => {
+                        console.log('SW registered: ', registration);
+                    })
+                    .catch((registrationError) => {
+                        console.log('SW registration failed: ', registrationError);
+                    });
+            });
+        }
+
+        // PWA Install prompt
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            // Prevent Chrome 67 and earlier from automatically showing the prompt
+            e.preventDefault();
+            // Stash the event so it can be triggered later
+            deferredPrompt = e;
+            
+            // Show install button/message (you can customize this)
+            console.log('PWA can be installed');
+            
+            // Optionally show a custom install button
+            showInstallPromotion();
+        });
+
+        function showInstallPromotion() {
+            // You can create a custom install button here
+            // For now, we'll just log to console
+            console.log('App can be installed as PWA');
+        }
+
+        // Handle successful PWA installation
+        window.addEventListener('appinstalled', (evt) => {
+            console.log('PWA was installed');
+        });
+    </script>
+
+</body>
+</html>
